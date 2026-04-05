@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familjespelet - 7 Svar (Testversion)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #e0e5ec;
+            color: #333;
+        }
+        #game-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        #tricky-banner {
+            background-color: #f39c12;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        #category { 
+            font-weight: bold; 
+            color: #8e44ad; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        #question { 
+            font-size: 1.8rem; 
+            margin: 10px 0 20px 0; 
+            min-height: 80px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #timer { 
+            font-size: 4rem; 
+            font-weight: bold; 
+            margin: 20px 0; 
+            color: #e74c3c;
+            font-variant-numeric: tabular-nums;
+        }
+        #answers { 
+            text-align: left; 
+            display: none; 
+            background: #fdfbfb;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 2px solid #eee;
+        }
+        ol { 
+            padding-left: 25px; 
+            margin: 10px 0 0 0;
+        }
+        li { 
+            margin-bottom: 10px; 
+            font-size: 1.2rem; 
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        li:last-child { border-bottom: none; }
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        button {
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            color: white;
+        }
+        button:active { transform: scale(0.95); }
+        #next-btn { background-color: #2ecc71; }
+        #next-btn:hover { background-color: #27ae60; }
+        #show-btn { background-color: #3498db; display: none; }
+        #show-btn:hover { background-color: #2980b9; }
+        #counter {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="tricky-banner" class="hidden">⚠️ KLURIGT KORT!</div>
+    <div id="category">Testversionen</div>
+    <div id="question">Tryck på Starta för att dra det första av 50 nya kort.</div>
+    <div id="timer">45</div>
+    
+    <div id="answers">
+        <strong style="font-size: 1.2rem; color: #2c3e50;">Kortets svar:</strong>
+        <ol id="answer-list"></ol>
+    </div>
+
+    <div class="btn-container">
+        <button id="show-btn" onclick="showAnswersManually()">Visa svar</button>
+        <button id="next-btn" onclick="nextCard()">Starta spelet</button>
+    </div>
+
+    <div id="counter">Spelade kort: 0 / 50</div>
+</div>
+
+<script>
+    // 25 HELT NYA VANLIGA KORT
+    const standardCards = [
+        { cat: "Fika", q: "Bakverk med choklad", a: ["Kladdkaka", "Chokladboll", "Kärleksmums", "Brownie", "Chokladbiskvi", "Dammsugare", "Rulltårta"] },
+        { cat: "Frukt", q: "Gröna frukter eller grönsaker", a: ["Päron", "Vindruvor", "Kiwi", "Äpple", "Melon", "Avokado", "Lime"] },
+        { cat: "Husdjur", q: "Vanliga namn på katter", a: ["Maja", "Nisse", "Smulan", "Sigge", "Zelda", "Tiger", "Simba"] },
+        { cat: "Skola", q: "Saker man ritar eller skriver med", a: ["Blyertspenna", "Tuschpenna", "Krita", "Kol", "Bläckpenna", "Färgpennor", "Överstrykningspenna"] },
+        { cat: "Geografi", q: "Landskap i Sverige", a: ["Skåne", "Småland", "Dalarna", "Lappland", "Halland", "Uppland", "Gotland"] },
+        { cat: "Badrummet", q: "Saker man använder i duschen", a: ["Schampo", "Balsam", "Tvål", "Duschsvamp", "Rakhyvel", "Vatten", "Hårinpackning"] },
+        { cat: "Kläder", q: "Klädesplagg som kan ha dragkedja", a: ["Jacka", "Tröja", "Byxor/Jeans", "Stövlar", "Klänning", "Kjol", "Overall"] },
+        { cat: "Natur", q: "Blommor som kommer på våren", a: ["Vitsippa", "Blåsippa", "Tussilago", "Snödroppe", "Krokus", "Tulpan", "Påsklilja"] },
+        { cat: "Musik", q: "Saker man kan spela upp musik på", a: ["Datorn", "Radion", "CD-spelare", "Vinylspelare", "Mobilen", "TV:n", "Smarta högtalare"] },
+        { cat: "Djur", q: "Fåglar som inte kan flyga", a: ["Pingvin", "Struts", "Emu", "Kiwi", "Dodo", "Rhea", "Kasuar"] },
+        { cat: "Mat", q: "Gott man har på pannkakor", a: ["Sylt", "Grädde", "Socker", "Sirap", "Bär", "Glass", "Nutella"] },
+        { cat: "Kroppen", q: "Inre organ", a: ["Hjärta", "Lungor", "Mage", "Lever", "Njurar", "Hjärna", "Tarmar"] },
+        { cat: "Yrken", q: "Yrken där man jobbar med djur", a: ["Veterinär", "Djurskötare", "Bonde", "Hundtränare", "Zoolog", "Hovslagare", "Biolog"] },
+        { cat: "Fordon", q: "Olika sorters båtar", a: ["Eka", "Segelbåt", "Motorbåt", "Kanot", "Kajak", "Färja", "Ubåt"] },
+        { cat: "Sagor", q: "Saker man förknippar med pirater", a: ["Papegoja", "Träben", "Ögonlapp", "Skattkista", "Skepp", "Svärd", "Skattkarta"] },
+        { cat: "Hemmet", q: "Rum i ett vanligt hus", a: ["Kök", "Vardagsrum", "Sovrum", "Badrum", "Hall", "Tvättstuga", "Källare"] },
+        { cat: "Sport", q: "Grenar inom friidrott", a: ["Längdhopp", "Höjdhopp", "Kula", "Spjut", "100 meter (Löpning)", "Häcklöpning", "Stavhopp"] },
+        { cat: "Kalas", q: "Dekorationer till kalas", a: ["Ballonger", "Vimplar", "Konfetti", "Serpentiner", "Tårtljus", "Fin duk", "Partyhattar"] },
+        { cat: "Hobby", q: "Saker man pysslar med", a: ["Pärlor", "Garn", "Tyg", "Papper", "Sax", "Lim", "Paljetter"] },
+        { cat: "Tid", q: "Olika tidsbegrepp", a: ["Sekund", "Minut", "Timme", "Dag", "Vecka", "Månad", "År"] },
+        { cat: "Sommar", q: "Saker man har med sig till stranden", a: ["Handduk", "Solkräm", "Solglasögon", "Badkläder", "Parasoll", "Badring", "Fika"] },
+        { cat: "Hemmet", q: "Saker som ger ifrån sig ljus i hemmet", a: ["Taklampa", "Fönster", "Stearinljus", "Ficklampa", "Brasa", "TV", "Mobilskärm"] },
+        { cat: "Mat", q: "Kända soppor", a: ["Tomatsoppa", "Köttfärssoppa", "Ärtsoppa", "Minestrone", "Gulasch", "Svampsoppa", "Potatissoppa"] },
+        { cat: "Vinter", q: "Saker man kan göra ute i snön", a: ["Åka pulka", "Bygga snögubbe", "Göra snöänglar", "Snöbollskrig", "Åka skidor", "Skotta", "Bygga snölykta"] },
+        { cat: "Geografi", q: "Världens hav", a: ["Östersjön", "Medelhavet", "Nordsjön", "Röda havet", "Svarta havet", "Döda havet", "Stilla havet"] }
+    ];
+
+    // 25 HELT NYA KLURIGA KORT
+    const trickyCards = [
+        { tricky: true, cat: "Vågat", q: "Saker man sällan vågar säga till frisören", a: ["Det blev fult", "Klipp mer", "Jag ångrar mig", "Det är snett", "Jag gillar det inte", "Det är för kort", "Vad dyrt det var!"] },
+        { tricky: true, cat: "Avbrutet", q: "Saker som ofta avbryter en bra film", a: ["Reklam", "Toalettbesök", "Mobilen ringer", "Någon i rummet pratar", "Ett barn vaknar", "Katten vill ut", "Man råkar somna"] },
+        { tricky: true, cat: "Fusk", q: "Ämnen folk ofta låtsas att de förstår", a: ["Regler i brädspel", "Konst", "Politik", "Vinsorter", "Bilar och motorer", "Långa avtal", "Hur man fixar Wi-Fi"] },
+        { tricky: true, cat: "Pinsamt", q: "Saker man kan råka 'gilla' på sociala medier", a: ["Exets nya partner", "En bild från 2014", "Chefens tråkiga inlägg", "Sitt eget inlägg", "Ett stort bråk", "Någon man 'stalkar'", "En ful reklam"] },
+        { tricky: true, cat: "Ljudlöst", q: "Saker man försöker göra extra tyst på natten", a: ["Öppna mikron innan den piper", "Spola i toaletten", "Gå på knarrigt golv", "Stänga dörrar", "Öppna kylskåpet", "Äta knäckebröd", "Letar efter kläder"] },
+        { tricky: true, cat: "Snålt", q: "Saker man sparar på tills de tyvärr blir för gamla", a: ["Fina ljus", "Dyr parfym", "Presentkort", "Fint vin", "En lyxig chokladask", "Festkläder", "Fina gästhanddukar"] },
+        { tricky: true, cat: "Vardag", q: "Ljud eller ord äldre gör när de reser sig från soffan", a: ["Sådärja", "Okej...", "Jaha", "Dåså", "Gött", "Nu ni", "Ett trött 'Opp!'"] },
+        { tricky: true, cat: "Överflödigt", q: "Knappar man i princip aldrig använder på fjärrkontrollen", a: ["Färgknapparna (Röd/Grön m.fl.)", "Text-TV", "Radio", "Subtitle", "Info", "Audio", "Source / Input"] },
+        { tricky: true, cat: "Besvikelse", q: "Saker som farmor har i kakburken – som inte är kakor", a: ["Sytråd", "Knappar", "Gamla kvitton", "Spikar och skruvar", "Pennor", "Batterier", "Gem"] },
+        { tricky: true, cat: "Osynligt", q: "Saker som är i luften omkring oss", a: ["Syre", "Koldioxid", "Damm", "Föroreningar/Avgaser", "Fåglars sång", "Radiovågor/Wi-Fi", "Lukt"] },
+        { tricky: true, cat: "Skräp", q: "Vad man kan hitta nere i soffspringorna", a: ["Chips", "Popcorn", "Hårsnoddar", "Mynt", "Dammtussar", "Pennor", "Små leksaker/Lego"] },
+        { tricky: true, cat: "Förbjudet", q: "Knappar man absolut inte får trycka på", a: ["
