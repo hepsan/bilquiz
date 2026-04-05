@@ -142,7 +142,7 @@
 
 <script>
     // 25 HELT NYA VANLIGA KORT
-    const standardCards = [
+    var standardCards = [
         { cat: "Fika", q: "Bakverk med choklad", a: ["Kladdkaka", "Chokladboll", "Kärleksmums", "Brownie", "Chokladbiskvi", "Dammsugare", "Rulltårta"] },
         { cat: "Frukt", q: "Gröna frukter eller grönsaker", a: ["Päron", "Vindruvor", "Kiwi", "Äpple", "Melon", "Avokado", "Lime"] },
         { cat: "Husdjur", q: "Vanliga namn på katter", a: ["Maja", "Nisse", "Smulan", "Sigge", "Zelda", "Tiger", "Simba"] },
@@ -171,16 +171,5 @@
     ];
 
     // 25 HELT NYA KLURIGA KORT
-    const trickyCards = [
-        { tricky: true, cat: "Vågat", q: "Saker man sällan vågar säga till frisören", a: ["Det blev fult", "Klipp mer", "Jag ångrar mig", "Det är snett", "Jag gillar det inte", "Det är för kort", "Vad dyrt det var!"] },
-        { tricky: true, cat: "Avbrutet", q: "Saker som ofta avbryter en bra film", a: ["Reklam", "Toalettbesök", "Mobilen ringer", "Någon i rummet pratar", "Ett barn vaknar", "Katten vill ut", "Man råkar somna"] },
-        { tricky: true, cat: "Fusk", q: "Ämnen folk ofta låtsas att de förstår", a: ["Regler i brädspel", "Konst", "Politik", "Vinsorter", "Bilar och motorer", "Långa avtal", "Hur man fixar Wi-Fi"] },
-        { tricky: true, cat: "Pinsamt", q: "Saker man kan råka 'gilla' på sociala medier", a: ["Exets nya partner", "En bild från 2014", "Chefens tråkiga inlägg", "Sitt eget inlägg", "Ett stort bråk", "Någon man 'stalkar'", "En ful reklam"] },
-        { tricky: true, cat: "Ljudlöst", q: "Saker man försöker göra extra tyst på natten", a: ["Öppna mikron innan den piper", "Spola i toaletten", "Gå på knarrigt golv", "Stänga dörrar", "Öppna kylskåpet", "Äta knäckebröd", "Letar efter kläder"] },
-        { tricky: true, cat: "Snålt", q: "Saker man sparar på tills de tyvärr blir för gamla", a: ["Fina ljus", "Dyr parfym", "Presentkort", "Fint vin", "En lyxig chokladask", "Festkläder", "Fina gästhanddukar"] },
-        { tricky: true, cat: "Vardag", q: "Ljud eller ord äldre gör när de reser sig från soffan", a: ["Sådärja", "Okej...", "Jaha", "Dåså", "Gött", "Nu ni", "Ett trött 'Opp!'"] },
-        { tricky: true, cat: "Överflödigt", q: "Knappar man i princip aldrig använder på fjärrkontrollen", a: ["Färgknapparna (Röd/Grön m.fl.)", "Text-TV", "Radio", "Subtitle", "Info", "Audio", "Source / Input"] },
-        { tricky: true, cat: "Besvikelse", q: "Saker som farmor har i kakburken – som inte är kakor", a: ["Sytråd", "Knappar", "Gamla kvitton", "Spikar och skruvar", "Pennor", "Batterier", "Gem"] },
-        { tricky: true, cat: "Osynligt", q: "Saker som är i luften omkring oss", a: ["Syre", "Koldioxid", "Damm", "Föroreningar/Avgaser", "Fåglars sång", "Radiovågor/Wi-Fi", "Lukt"] },
-        { tricky: true, cat: "Skräp", q: "Vad man kan hitta nere i soffspringorna", a: ["Chips", "Popcorn", "Hårsnoddar", "Mynt", "Dammtussar", "Pennor", "Små leksaker/Lego"] },
-        { tricky: true, cat: "Förbjudet", q: "Knappar man absolut inte får trycka på", a: ["
+    var trickyCards = [
+        { tricky: true, cat: "Vågat", q: "Saker man sällan vågar säga till frisören", a: ["Det blev fult", "Klipp mer", "Jag ångrar mig",
