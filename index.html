@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Familjespelet - 7 Svar (Testversion)</title>
+    <title>Familjespelet - Testversion</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -34,8 +34,9 @@
             border-radius: 20px;
             font-weight: bold;
             font-size: 1.1rem;
-            display: inline-flex;
+            display: none; /* Dold som standard */
             align-items: center;
+            justify-content: center;
             gap: 10px;
             margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3);
@@ -116,13 +117,12 @@
             font-size: 0.9rem;
             color: #7f8c8d;
         }
-        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
 <div id="game-container">
-    <div id="tricky-banner" class="hidden">⚠️ KLURIGT KORT!</div>
+    <div id="tricky-banner">⚠️ KLURIGT KORT!</div>
     <div id="category">Testversionen</div>
     <div id="question">Tryck på Starta för att dra det första av 50 nya kort.</div>
     <div id="timer">45</div>
@@ -141,8 +141,8 @@
 </div>
 
 <script>
-    // 25 HELT NYA VANLIGA KORT
-    var standardCards = [
+    const allCards = [
+        // 25 VANLIGA KORT
         { cat: "Fika", q: "Bakverk med choklad", a: ["Kladdkaka", "Chokladboll", "Kärleksmums", "Brownie", "Chokladbiskvi", "Dammsugare", "Rulltårta"] },
         { cat: "Frukt", q: "Gröna frukter eller grönsaker", a: ["Päron", "Vindruvor", "Kiwi", "Äpple", "Melon", "Avokado", "Lime"] },
         { cat: "Husdjur", q: "Vanliga namn på katter", a: ["Maja", "Nisse", "Smulan", "Sigge", "Zelda", "Tiger", "Simba"] },
@@ -167,9 +167,152 @@
         { cat: "Hemmet", q: "Saker som ger ifrån sig ljus i hemmet", a: ["Taklampa", "Fönster", "Stearinljus", "Ficklampa", "Brasa", "TV", "Mobilskärm"] },
         { cat: "Mat", q: "Kända soppor", a: ["Tomatsoppa", "Köttfärssoppa", "Ärtsoppa", "Minestrone", "Gulasch", "Svampsoppa", "Potatissoppa"] },
         { cat: "Vinter", q: "Saker man kan göra ute i snön", a: ["Åka pulka", "Bygga snögubbe", "Göra snöänglar", "Snöbollskrig", "Åka skidor", "Skotta", "Bygga snölykta"] },
-        { cat: "Geografi", q: "Världens hav", a: ["Östersjön", "Medelhavet", "Nordsjön", "Röda havet", "Svarta havet", "Döda havet", "Stilla havet"] }
+        { cat: "Geografi", q: "Världens hav", a: ["Östersjön", "Medelhavet", "Nordsjön", "Röda havet", "Svarta havet", "Döda havet", "Stilla havet"] },
+
+        // 25 KLURIGA KORT
+        { tricky: true, cat: "Vågat", q: "Saker man sällan vågar säga till frisören", a: ["Det blev fult", "Klipp mer", "Jag ångrar mig", "Det är snett", "Jag gillar det inte", "Det är för kort", "Vad dyrt det var!"] },
+        { tricky: true, cat: "Avbrutet", q: "Saker som ofta avbryter en bra film", a: ["Reklam", "Toalettbesök", "Mobilen ringer", "Någon i rummet pratar", "Ett barn vaknar", "Katten vill ut", "Man råkar somna"] },
+        { tricky: true, cat: "Fusk", q: "Ämnen folk ofta låtsas att de förstår", a: ["Regler i brädspel", "Konst", "Politik", "Vinsorter", "Bilar och motorer", "Långa avtal", "Hur man fixar Wi-Fi"] },
+        { tricky: true, cat: "Pinsamt", q: "Saker man kan råka gilla på sociala medier", a: ["Exets nya partner", "En bild från 2014", "Chefens tråkiga inlägg", "Sitt eget inlägg", "Ett stort bråk", "Någon man stalkar", "En ful reklam"] },
+        { tricky: true, cat: "Ljudlöst", q: "Saker man försöker göra extra tyst på natten", a: ["Öppna mikron innan den piper", "Spola i toaletten", "Gå på knarrigt golv", "Stänga dörrar", "Öppna kylskåpet", "Äta knäckebröd", "Letar efter kläder"] },
+        { tricky: true, cat: "Snålt", q: "Saker man sparar på tills de tyvärr blir för gamla", a: ["Fina ljus", "Dyr parfym", "Presentkort", "Fint vin", "En lyxig chokladask", "Festkläder", "Fina gästhanddukar"] },
+        { tricky: true, cat: "Vardag", q: "Ljud eller ord äldre gör när de reser sig från soffan", a: ["Sådärja", "Okej", "Jaha", "Dåså", "Gött", "Nu ni", "Ett trött Opp!"] },
+        { tricky: true, cat: "Överflödigt", q: "Knappar man i princip aldrig använder på fjärrkontrollen", a: ["Färgknapparna", "Text-TV", "Radio", "Subtitle", "Info", "Audio", "Source Input"] },
+        { tricky: true, cat: "Besvikelse", q: "Saker som farmor har i kakburken – som inte är kakor", a: ["Sytråd", "Knappar", "Gamla kvitton", "Spikar och skruvar", "Pennor", "Batterier", "Gem"] },
+        { tricky: true, cat: "Osynligt", q: "Saker som är i luften omkring oss", a: ["Syre", "Koldioxid", "Damm", "Avgaser", "Fåglars sång", "Wi-Fi", "Lukt"] },
+        { tricky: true, cat: "Skräp", q: "Vad man kan hitta nere i soffspringorna", a: ["Chips", "Popcorn", "Hårsnoddar", "Mynt", "Dammtussar", "Pennor", "Små leksaker"] },
+        { tricky: true, cat: "Förbjudet", q: "Knappar man absolut inte får trycka på", a: ["Brandlarmet", "Nödstopp", "Den stora röda knappen", "Svara alla i ett argt mail", "Radera allt", "Snooze för femte gången", "Utkastning på flygplan"] },
+        { tricky: true, cat: "Onödigt", q: "Appar man har på telefonen men nästan aldrig öppnar", a: ["Kompass", "Börsen", "Gamla spel", "Mätverktyg", "Röstmemon", "Appen Tips", "Hälsa"] },
+        { tricky: true, cat: "Smärta", q: "Saker man råkar kliva på hemma som gör fasansfullt ont", a: ["Lego", "Hundens tuggeben", "Ett häftstift", "Tröskeln", "Hörnet på bordsbenet", "Sladdar", "En leksaksbil"] },
+        { tricky: true, cat: "Konstigt", q: "Vad man säger/gör när man inte alls hörde vad personen sa", a: ["Säger Jaha okej", "Skrattar lite stelt", "Nickar instämmande", "Säger Ja eller hur", "Gör ett brummande Mm", "Säger Exakt", "Frågar Va? för tredje gången"] },
+        { tricky: true, cat: "Nostalgi", q: "Teknikljud vi nästan aldrig hör längre", a: ["Internet-modem", "Kassettband som spolas", "Skrivmaskinsknatter", "Rotations-telefon", "Bruset från VHS-band", "Nokias ringsignal", "Tjock-TV som stängs av"] },
+        { tricky: true, cat: "Undanflykter", q: "Lögner man drar för att få avsluta ett telefonsamtal", a: ["Jag har lite bråttom", "Mitt batteri dör snart", "Någon ringer på dörren", "Maten håller på att koka över", "Jag ska köra in i en tunnel", "Min hund måste kissa", "Nu ropar chefen"] },
+        { tricky: true, cat: "Skvaller", q: "Frågor kompisar ställer när ett par plötsligt gör slut", a: ["Vem dumpade vem?", "Blev det mycket bråk?", "Vem fick lägenheten?", "Har de raderat bilderna än?", "Har de träffat någon ny?", "Hur mår hen egentligen?", "Vems sida ska vi ta?"] },
+        { tricky: true, cat: "Hemligt", q: "Saker man gör i bilen när man kör helt själv", a: ["Sjunger för full hals", "Pratar högt med sig själv", "Pillar näsan", "Skriker åt andra förare", "Gråter en skvätt", "Övar på argument", "Lyssnar på töntig musik"] },
+        { tricky: true, cat: "Smuggling", q: "Saker folk försöker smuggla in i biosalongen", a: ["Billigt lösgodis", "Läsk i pet-flaska", "Egenpoppade popcorn", "Chips", "Chokladkakor", "Vatten", "Mackor"] },
+        { tricky: true, cat: "Oorganiserat", q: "Saker man kastar in i kökets skräplåda", a: ["Batterier", "Tejp", "Gummisnoddar", "Skruvar som blev över", "Gamla mystiska nycklar", "Torkade bläckpennor", "Tändstickor"] },
+        { tricky: true, cat: "Panik", q: "Tankar när en polisbil plötsligt kör bakom en", a: ["Körde jag för fort nu?", "Har jag bilbältet på mig?", "Lyser alla lampor?", "Rör absolut inte mobilen", "Titta rakt fram", "Jag måste blinka", "Snälla kör om mig!"] },
+        { tricky: true, cat: "Obekvämt", q: "Saker man hellre gör än att storstäda huset", a: ["Jobbar över", "Kollar fem avsnitt av en dålig serie", "Sover", "Ringer en tjatig släkting", "Scrollar på mobilen", "Äter", "Går en onödig promenad"] },
+        { tricky: true, cat: "Missförstånd", q: "Emojis som folk ofta använder på helt fel sätt", a: ["Gråt-skratt", "Aubergine", "Persika", "Händer som ber", "Svett-droppe", "Upp-och-ner gubbe", "Dödskallen"] },
+        { tricky: true, cat: "Magiskt", q: "Saker en trollkarl plockar fram från bakom någons öra", a: ["Ett mynt", "Ett spelkort", "En blomma", "En penna", "En godisbit", "En röd liten boll", "En oändlig tråd"] }
     ];
 
-    // 25 HELT NYA KLURIGA KORT
-    var trickyCards = [
-        { tricky: true, cat: "Vågat", q: "Saker man sällan vågar säga till frisören", a: ["Det blev fult", "Klipp mer", "Jag ångrar mig",
+    let currentCards = [];
+    let currentCardIndex = 0;
+    let timer;
+    let timeLeft = 45;
+    let audioCtx = null;
+
+    function shuffleArray(array) {
+        let newArr = [...array];
+        for (let i = newArr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+        }
+        return newArr;
+    }
+
+    function playSignal() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        const playTone = (freq, start, duration) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.1, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + duration);
+        };
+
+        const now = audioCtx.currentTime;
+        playTone(523.25, now, 0.4); 
+        playTone(659.25, now + 0.2, 0.4); 
+        playTone(783.99, now + 0.4, 0.6); 
+    }
+
+    function initGame() {
+        currentCards = shuffleArray(allCards);
+        currentCardIndex = 0;
+    }
+
+    function nextCard() {
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+
+        if (currentCards.length === 0) {
+            initGame();
+        }
+
+        if (currentCardIndex >= currentCards.length) {
+            alert("Testrundan är slut! Ni har kört alla 50 nya kort. Blandar om...");
+            initGame();
+        }
+
+        clearInterval(timer);
+        
+        const card = currentCards[currentCardIndex];
+        
+        if (card.tricky) {
+            document.getElementById('tricky-banner').style.display = 'inline-flex';
+        } else {
+            document.getElementById('tricky-banner').style.display = 'none';
+        }
+
+        document.getElementById('category').innerText = card.cat;
+        document.getElementById('question').innerText = card.q;
+        document.getElementById('answers').style.display = 'none';
+        document.getElementById('next-btn').innerText = 'Nästa kort';
+        document.getElementById('show-btn').style.display = 'inline-block';
+        document.getElementById('counter').innerText = `Spelade kort: ${currentCardIndex + 1} / ${currentCards.length}`;
+
+        const list = document.getElementById('answer-list');
+        list.innerHTML = "";
+        card.a.forEach(item => {
+            let li = document.createElement('li');
+            li.innerText = item;
+            list.appendChild(li);
+        });
+
+        currentCardIndex++;
+        startTimer();
+    }
+
+    function startTimer() {
+        timeLeft = 45;
+        document.getElementById('timer').innerText = timeLeft;
+        document.getElementById('timer').style.color = "#e74c3c";
+
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                triggerAnswers();
+                playSignal();
+            }
+        }, 1000);
+    }
+
+    function showAnswersManually() {
+        clearInterval(timer);
+        triggerAnswers();
+    }
+
+    function triggerAnswers() {
+        document.getElementById('answers').style.display = 'block';
+        document.getElementById('timer').innerText = "TIDEN ÄR UTE";
+        document.getElementById('timer').style.color = "#2c3e50";
+        document.getElementById('show-btn').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
